@@ -1,0 +1,4 @@
+# Superproject — directories that belong to submodule working trees, not here
+node_modules/
+dist/
+.angular/
