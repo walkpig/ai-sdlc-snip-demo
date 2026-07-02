@@ -49,17 +49,21 @@ contains only this file and the `.gitmodules` that stitches them together.
 | `backend` | `server.js`, `package.json`, `README.md` |
 | `frontend` | Angular 19 app (`src/`, `angular.json`, …) |
 | `cli` | `cli.js`, shell wrappers, `package.json`, `README.md` |
-| `main` | `README.md` + `.gitmodules` only |
+| `bundle` | **Generated.** `server.js` + `cli.js` + `public/` (Angular build) + `Dockerfile` + `railway.json` |
+| `main` | `README.md` + `.gitmodules` + `scripts/build-bundle.mjs` |
 
-The three branches are mounted here as git **submodules**:
+The four branches are mounted here as git **submodules**:
 
 ```
 snip-demo/          ← main branch (this repo)
 ├── .gitmodules
 ├── README.md
+├── scripts/
+│   └── build-bundle.mjs
 ├── backend/        ← submodule @ branch backend
 ├── frontend/       ← submodule @ branch frontend
-└── cli/            ← submodule @ branch cli
+├── cli/            ← submodule @ branch cli
+└── bundle/         ← submodule @ branch bundle (generated)
 ```
 
 ---
@@ -136,6 +140,31 @@ Override the backend URL:
 ```sh
 SNIP_API=https://your-domain.com snip ls
 ```
+
+---
+
+## Bundle (production build)
+
+The `bundle` branch is a **generated artifact** — never edit it by hand.
+Run `scripts/build-bundle.mjs` to (re-)assemble it:
+
+```sh
+# Build + commit locally (safe to run repeatedly — no-op when nothing changed)
+node scripts/build-bundle.mjs
+
+# Build + commit + push to origin
+node scripts/build-bundle.mjs --push
+```
+
+What the script does, in order:
+
+1. `git submodule update --init --remote backend frontend cli` — advances the three source sub-layers to their branch tips.
+2. `npm install && npx ng build` in `frontend/` — builds the Angular SPA; fails loudly if `dist/…/browser/index.html` is missing.
+3. Assembles `bundle/`: copies `server.js` and `cli.js` as-is, copies the Angular build output to `bundle/public/`, writes `.env` (`PUBLIC_DIR=./public`), `package.json` (`"start": "bun server.js"`, no `"type"` field), `Dockerfile`, `.dockerignore`, and `railway.json`.
+4. Commits inside `bundle/` if and only if content changed (`git diff --cached` guard).
+5. Bumps the submodule pointers in this superproject if and only if something changed.
+
+Requires Node.js ≥ 18, Bun ≥ 1, and the Angular CLI available via `npx`.
 
 ---
 
