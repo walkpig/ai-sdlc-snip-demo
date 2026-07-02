@@ -1,1 +1,43 @@
-/* You can add global styles to this file, and also import other style files */
+/* ── Snip global styles — see design.md for the full token reference ── */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* colors */
+  --bg:               #0b0b0f;
+  --surface:          #141420;
+  --surface-2:        #1c1c2e;
+  --text:             #f1f1f3;
+  --muted:            #6e6e90;
+  --border:           rgba(255, 255, 255, 0.08);
+  --border-focus:     rgba(255, 255, 255, 0.20);
+  --accent-1:         #ff6b6b;
+  --accent-2:         #e040a0;
+  --accent-3:         #ff9a56;
+  --accent-gradient:  linear-gradient(135deg, #ff6b6b 0%, #e040a0 50%, #ff9a56 100%);
+  --success:          #34d399;
+  --danger:           #f87171;
+
+  /* shape */
+  --radius-card:  16px;
+  --radius-pill:  9999px;
+
+  /* type */
+  --font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+html { min-height: 100%; }
+
+body {
+  background:
+    radial-gradient(ellipse 90% 60% at 50% -5%,
+      rgba(255, 80, 120, 0.22) 0%,
+      transparent 65%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
